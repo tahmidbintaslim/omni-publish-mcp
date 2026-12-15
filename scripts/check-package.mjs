@@ -15,7 +15,13 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 const root = realpathSync(mkdtempSync(join(tmpdir(), "omni-pack-")));
 const client = new Client({ name: "package-check", version: "1" });
 try {
-  execFileSync("npm", ["pack", "--pack-destination", root], {
+  const local = JSON.parse(readFileSync("package.json", "utf8"));
+  const remote = process.argv[2] === "--registry";
+  const spec = local.name + "@" + local.version;
+  const source = remote
+    ? [spec, "--registry=https://registry.npmjs.org/", "--prefer-online"]
+    : [];
+  execFileSync("npm", ["pack", ...source, "--pack-destination", root], {
     stdio: "inherit",
   });
   const [archive] = readdirSync(root);
@@ -29,6 +35,8 @@ try {
     "README.md",
     "SECURITY.md",
     "package.json",
+    "server.json",
+    "scripts/build-native.sh",
     ".mcp.json",
     ".claude-plugin/icon.png",
     ".claude-plugin/plugin.json",
@@ -61,12 +69,24 @@ try {
       "--no-audit",
       "--no-fund",
       "--ignore-scripts",
-      join(root, archive),
+      ...(remote ? source : [join(root, archive)]),
     ],
     { cwd: root, stdio: "inherit" },
   );
-  const pkg = join(root, "node_modules/@tahmid/omni-publish-mcp");
+  const pkg = join(root, "node_modules", local.name);
   const json = (p) => JSON.parse(readFileSync(join(pkg, p), "utf8"));
+  const manifest = json("server.json");
+  const metadata = json("package.json");
+  assert.equal(metadata.name, local.name);
+  assert.equal(metadata.version, local.version);
+  assert.equal(manifest.name, metadata.mcpName);
+  assert.equal(manifest.version, metadata.version);
+  assert.equal(manifest.packages[0].identifier, metadata.name);
+  assert.equal(manifest.packages[0].version, metadata.version);
+  assert.deepEqual(
+    manifest.packages[0].packageArguments.map((arg) => arg.value),
+    ["serve-drafts"],
+  );
   for (const host of ["claude", "codex"])
     assert.equal(
       json("." + host + "-plugin/plugin.json").version,
@@ -95,6 +115,9 @@ try {
     "validate_and_prepare",
     "verify_connections",
   ]);
+  execFileSync(process.execPath, ["scripts/demo.mjs", pkg], {
+    stdio: "inherit",
+  });
   console.log(
     "Installed package verified. Seven draft workflows, no publish tool.",
   );

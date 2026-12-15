@@ -16,10 +16,11 @@ const root = realpathSync(mkdtempSync(join(tmpdir(), "omni-demo-")));
 const client = new Client({ name: "omni-demo", version: "1" });
 const platforms = ["hashnode", "medium", "substack"];
 const site = "https://example.org/blog/";
-const sample = new URL("../examples/retries.mdx", import.meta.url);
+const pkg = process.argv[2] ?? fileURLToPath(new URL("../", import.meta.url));
+const sample = join(pkg, "examples/retries.mdx");
 const read = (path) => readFileSync(path, "utf8");
 try {
-  const cli = fileURLToPath(new URL("../dist/cli.js", import.meta.url));
+  const cli = join(pkg, "dist/cli.js");
   await client.connect(
     new StdioClientTransport({
       command: process.execPath,

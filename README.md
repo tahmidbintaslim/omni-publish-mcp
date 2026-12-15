@@ -6,6 +6,27 @@ Write in MDX. Turn a Callout into readable Markdown, keep a code example intact,
 
 The plugin leaves live publishing out of its tool list. Offline export needs no account. Remote drafts send content to the provider you enable. Read the [security model](SECURITY.md) before connecting an account.
 
+## Install from npm
+
+Use Node.js 22.13+ and a dedicated directory for articles. The default command starts the draft-only stdio server. For an offline first run, set both variables in your MCP client.
+
+```json
+{
+  "mcpServers": {
+    "omni-publish": {
+      "command": "npx",
+      "args": ["-y", "@tahmidbintaslimrafi/omni-publish-mcp@0.1.0", "serve-drafts"],
+      "env": {
+        "OMNI_CONTENT_ROOT": "/absolute/path/to/posts",
+        "OMNI_EXPORT_SITE": "https://example.org/blog/"
+      }
+    }
+  }
+}
+```
+
+Replace the path and site. Remove `OMNI_EXPORT_SITE` to enable the draft tools after configuration. For provider setup on macOS 13+, use `npm install -g @tahmidbintaslimrafi/omni-publish-mcp@0.1.0` and substitute `omni-publish-mcp` for `node dist/cli.js` below. The plugin and three skills are included in the package folder.
+
 ## Try it without credentials
 
 With Git, Node.js 22.13 or newer and npm, run
@@ -107,7 +128,7 @@ Use a dedicated, trusted content directory. Anyone with tool access can prepare 
 
 For DEV and Hashnode, the macOS login dialog saves a non-synchronizing generic password in Keychain. A short-lived worker receives it through a private pipe from the Swift executable and sends it only to the fixed provider origin, with redirects disabled. The MCP process never receives that pipe. Never paste a key into a prompt, a CLI argument or a config file. Raw API errors are discarded.
 
-This boundary assumes a trusted OS user, installation and client launcher. The native executable has a credential read operation for the worker. Other processes running as your user with Keychain access could invoke it too. Restrict agent shell, filesystem and accessibility permissions. The development build is locally compiled and unsigned for distribution. Keychain may request access after rebuilding.
+This boundary assumes a trusted OS user, installation and client launcher. The native executable has a credential read operation for the worker. Other processes running as your user with Keychain access could invoke it too. Restrict agent shell, filesystem and accessibility permissions. The macOS helpers are ad hoc signed and have no Apple Developer ID or notarization. Keychain may request access after rebuilding.
 
 ## Hashnode drafts
 
@@ -195,10 +216,10 @@ After an uncertain response, prepare the same file and call create_drafts again.
 
 ## Verification
 
-Run `npm run check:package` on macOS to build a temporary tarball, check its contents, install it with lifecycle scripts disabled and verify the seven draft-mode tools over stdio. This requires registry access. The package is specific to the build machine’s architecture. Build from source on your own Mac.
+Run `npm run check:package` on macOS to build a temporary tarball, check its contents, install it with lifecycle scripts disabled and verify the seven draft-mode tools over stdio. This requires registry access. Both native helpers target macOS 13+ on Apple Silicon and Intel.
 
 
-`npm test` builds TypeScript and uses temporary project directories, a simulated DEV API, approval doubles, independent workers and a real stdio MCP client. It never needs a real API key. `npm run native` separately compiles the macOS helper. For manual validation on a test account, verify identity, inspect an unpublished draft in DEV, cancel publication and verify that it remains private. Only approve a public test if intended. The local npm tarball includes the helper for the build machine's architecture.
+`npm test` builds TypeScript and uses temporary project directories, a simulated DEV API, approval doubles, independent workers and a real stdio MCP client. It never needs a real API key. `npm run native` separately compiles the macOS helper. For manual validation on a test account, verify identity, inspect an unpublished draft in DEV, cancel publication and verify that it remains private. Only approve a public test if intended.
 
 ### Native cancellation and DEV draft checks
 

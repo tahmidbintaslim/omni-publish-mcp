@@ -82,8 +82,8 @@ try {
       "Keychain setup cancelled or failed",
     );
     console.log("Saved publishing key in Keychain.");
-  } else if (cmd === "serve-drafts") await serve(true);
-  else if (!cmd || cmd === "serve") await serve();
+  } else if (!cmd || cmd === "serve-drafts") await serve(true);
+  else if (cmd === "serve") await serve();
   else
     console.log(
       "omni-publish-mcp init --site https://example.org/blog/ --account username [--hashnode-publication ID] [--allow-drafts] | login | buffer-login | buffer-enable ACCOUNT ORG CHANNEL... | serve | serve-drafts | export FILE --site URL [--platforms hashnode,medium,substack]",

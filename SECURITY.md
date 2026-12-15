@@ -7,7 +7,7 @@ Omni Publish trusts the local OS account, installed binaries, dependencies and M
 - Offline export parses Markdown and MDX without evaluating it. Keep inputs and local state private. Never put secrets inside articles or social copy. Content seen by a cloud assistant is subject to that assistant's data policies.
 - Buffer uses a separate non-synchronizing macOS Keychain entry under `space.tahmid.omni-publish.buffer`. Only the native helper reads the key and sends it to https://api.buffer.com. No arbitrary GraphQL, URLs or auth headers are accepted as MCP arguments. Redirects are blocked. The personal API key itself can have broader permissions than this integration.
 - DEV and Hashnode use separate Keychain entries and a short-lived local worker. The worker receives the credential via a private pipe and talks to the fixed provider origin. Never invoke a credential read operation in an interactive terminal.
-- The native helpers are compiled locally. Rebuilding may prompt Keychain for access again. Inspect the requesting binary before granting access.
+- The npm package bundles universal macOS helpers. You can also compile them locally from the Swift source. Rebuilding may prompt Keychain for access again. Inspect the requesting binary before granting access.
 - Under `~/.omni-publish/`, each content root has its own settings and journal. Article snapshots and export bundles are plaintext. Buffer state contains IDs and content digests. Do not commit, sync or share these files. Keep the journal across moves to avoid new remote drafts.
 
 ## Write boundaries

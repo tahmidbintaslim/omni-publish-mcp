@@ -317,7 +317,24 @@ test("stdio MCP handshake, tools/list, offline preparation and no draft opt-in",
     }),
   );
   t.after(() => client.close());
-  assert.equal((await client.listTools()).tools.length, 8);
+  const defaults = (await client.listTools()).tools.map((t) => t.name);
+  assert.equal(defaults.length, 7);
+  assert.ok(!defaults.includes("publish_and_syndicate"));
+  const full = new Client({ name: "explicit-full-mode", version: "1" });
+  await full.connect(
+    new StdioClientTransport({
+      command: process.execPath,
+      args: [cli, "serve"],
+      cwd: f.root,
+      env,
+    }),
+  );
+  t.after(() => full.close());
+  assert.ok(
+    (await full.listTools()).tools.some(
+      (t) => t.name === "publish_and_syndicate",
+    ),
+  );
   const response = await client.callTool({
     name: "validate_and_prepare",
     arguments: prepareArgs,
