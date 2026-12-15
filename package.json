@@ -1,0 +1,52 @@
+{
+  "name": "@tahmid/omni-publish-mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "omni-publish-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "native",
+    "README.md",
+    "examples",
+    "skills",
+    ".claude-plugin",
+    ".codex-plugin",
+    ".mcp.json",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "build": "tsc && chmod +x dist/cli.js",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "native": "mkdir -p dist && swiftc -O native/Keychain.swift -o dist/keychain && swiftc -O native/Buffer.swift -o dist/buffer",
+    "prepack": "npm run build && npm run native",
+    "test:native": "npm run build && npm run native && node --test tests/native-cancel.mjs",
+    "demo": "npm run build && node scripts/demo.mjs",
+    "check:package": "node scripts/check-package.mjs"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "rehype-sanitize": "^6.0.0",
+    "rehype-stringify": "^10.0.1",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-mdx": "^3.1.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "remark-stringify": "^11.0.0",
+    "unified": "^11.0.5",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  },
+  "license": "MIT",
+  "description": "Local Markdown and MDX publishing tools, private Buffer drafts and agent skills for macOS."
+}

@@ -1,0 +1,16 @@
+{
+  "name": "omni-publish",
+  "version": "0.1.0",
+  "description": "Prepare Markdown, export articles and save unscheduled Buffer drafts with a local MCP server.",
+  "license": "MIT",
+  "author": {
+    "name": "Omni Publish contributors"
+  },
+  "network": {
+    "hosts": [
+      "api.buffer.com",
+      "dev.to",
+      "gql-beta.hashnode.com"
+    ]
+  }
+}

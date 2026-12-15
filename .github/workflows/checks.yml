@@ -1,0 +1,47 @@
+name: Checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Scan Git history with Gitleaks
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --output scanner.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz
+          echo 'a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb  scanner.tar.gz' | sha256sum --check
+          tar -xzf scanner.tar.gz gitleaks
+          ./gitleaks git --redact --log-opts="--all HEAD" "$GITHUB_WORKSPACE"
+  test:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            node: 22.13.0
+          - os: macos-latest
+            node: 24
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=high
+      - run: npm test
+      - run: npm run demo
+      - name: Compile Swift helpers and check package
+        if: runner.os == 'macOS'
+        run: npm run check:package

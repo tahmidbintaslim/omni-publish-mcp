@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "omni-publish": {
+      "command": "omni-publish-mcp",
+      "args": ["serve-drafts"]
+    }
+  }
+}

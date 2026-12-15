@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.tgz
+.env*
+.DS_Store
+.env.*
+*.pem
+*.p12
+*.sqlite*
+.omni-publish*
+buffer.json
+*.zip
+
+.local-bin/

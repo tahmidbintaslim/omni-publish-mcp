@@ -1,0 +1,27 @@
+---
+id: omni-export-example
+slug: retrying-safely
+title: How to retry a draft without duplicating it
+tags: [typescript, testing]
+---
+
+## When the response disappears
+
+A timeout can happen after a server saves a draft. Before you submit the same text again, check whether the first request succeeded.
+
+<Callout type="info">
+
+Match the author, canonical URL, and content before linking a recovered draft.
+
+</Callout>
+
+## A conservative retry
+
+```ts
+const draft = await findOwnedDraft(canonicalUrl)
+if (draft && draft.digest === expectedDigest) {
+  await rememberRemoteId(draft.id)
+}
+```
+
+If several drafts match, stop and review them. A second create request can turn a connection problem into a duplicate.

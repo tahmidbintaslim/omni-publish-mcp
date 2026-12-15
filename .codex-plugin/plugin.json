@@ -1,0 +1,11 @@
+{
+  "name": "omni-publish",
+  "version": "0.1.0",
+  "description": "Local Markdown exports, cross-posting workflows and unscheduled social drafts.",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "license": "MIT",
+  "author": {
+    "name": "Omni Publish contributors"
+  }
+}
