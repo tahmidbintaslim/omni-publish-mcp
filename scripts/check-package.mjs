@@ -36,6 +36,7 @@ try {
     "SECURITY.md",
     "package.json",
     "server.json",
+    ...(remote ? [] : [".claude-plugin/marketplace.json", "PRIVACY.md"]),
     "scripts/build-native.sh",
     ".mcp.json",
     ".claude-plugin/icon.png",
@@ -93,14 +94,23 @@ try {
       json("package.json").version,
     );
   const launch = json(".mcp.json").mcpServers["omni-publish"];
-  assert.deepEqual(launch, {
-    command: "omni-publish-mcp",
-    args: ["serve-drafts"],
-  });
+  const pinned = launch.command === "npx";
+  assert.deepEqual(
+    launch,
+    pinned
+      ? {
+          command: "npx",
+          args: ["-y", "--ignore-scripts", spec, "serve-drafts"],
+        }
+      : {
+          command: "omni-publish-mcp",
+          args: ["serve-drafts"],
+        },
+  );
   await client.connect(
     new StdioClientTransport({
-      command: join(root, "node_modules/.bin", launch.command),
-      args: launch.args,
+      command: join(root, "node_modules/.bin", "omni-publish-mcp"),
+      args: [launch.args.at(-1)],
       cwd: root,
       env: { HOME: root, OMNI_CONTENT_ROOT: root },
     }),

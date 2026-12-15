@@ -1,6 +1,6 @@
 # Omni Publish
 
-Write in MDX. Turn a Callout into readable Markdown, keep a code example intact, and update the same draft after a typo fix. Omni Publish runs on your machine as a **stdio MCP server**. The **Claude Code plugin** connects it to **three agent skills**. The repository also includes a Codex manifest, pending host testing.
+Write in MDX. Turn a Callout into readable Markdown, keep a code example intact, and update the same draft after a typo fix. Omni Publish runs on your machine as a **stdio MCP server**. The **Claude Code plugin** connects it to **three agent skills**. The Codex plugin uses the same server and skills.
 
 **Draft-only plugin · macOS Keychain · MIT · developer preview**
 
@@ -58,23 +58,26 @@ To keep the files, run `node dist/cli.js export examples/retries.mdx --site http
 | Hashnode | Exports Markdown for free. Optional GraphQL draft sync requires Pro. |
 | Medium and Substack | Writes Markdown and sanitized HTML for manual editor handoff. |
 
-## Local plugin and skills
+## Install the plugins
 
-Use Node 22.13+ and macOS Command Line Tools. From the checkout, build locally and add the CLI to this terminal's PATH. The plugin does not install dependencies or download an executable on startup.
+Both plugins require Node.js 22.13+ and npm on your PATH. The first launch uses npx to fetch the pinned server with dependency installation scripts disabled. Set `OMNI_CONTENT_ROOT` and, for local-only exports, `OMNI_EXPORT_SITE` in the host environment before launch. A configured content root is required for remote tools.
 
-```sh
-npm ci --ignore-scripts
-npm run build
-npm run native
-npm test
-mkdir -p .local-bin
-ln -sf ../dist/cli.js .local-bin/omni-publish-mcp
-export PATH="$PWD/.local-bin:$PATH"
-export OMNI_CONTENT_ROOT="/absolute/path/to/posts"
-claude --plugin-dir "$PWD"
+In Claude Code run
+
+```text
+/plugin install omni-publish --marketplace tahmidbintaslim/omni-publish-mcp
 ```
 
-The plugin runs `omni-publish-mcp serve-drafts`. Its tool list excludes `publish_and_syndicate`. Set the content root consistently for setup and client launches. Without it, the server uses its working directory. Configure the chosen integration below before using the remote tools.
+For Codex run
+
+```sh
+codex plugin marketplace add tahmidbintaslim/omni-publish-mcp
+codex plugin add omni-publish@omni-publish-tools
+```
+
+Restart the client. These commands install directly from the project's GitHub marketplace. See [Privacy](PRIVACY.md) for data handling.
+
+The plugin runs the CLI in `serve-drafts` mode. Its tool list excludes `publish_and_syndicate`. Set the content root consistently for setup and client launches. Without it, the server uses its working directory. Configure the chosen integration below before using the remote tools.
 
 - `/omni-publish:cross-post` prepares a local export or an explicitly requested blog draft.
 - `/omni-publish:repurpose-social` drafts social copy and can save selected text variants in Buffer.

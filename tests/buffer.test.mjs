@@ -140,11 +140,18 @@ test("plugin manifests load shared skill files and draft-only MCP", async (t) =>
       ).includes("name: " + skill),
     );
   const mcp = json(".mcp.json").mcpServers["omni-publish"];
+  assert.equal(mcp.command, "npx");
+  assert.deepEqual(mcp.args, [
+    "-y",
+    "--ignore-scripts",
+    "@tahmidbintaslimrafi/omni-publish-mcp@0.1.0",
+    "serve-drafts",
+  ]);
   const client = new Client({ name: "plugin-test", version: "1" });
   await client.connect(
     new StdioClientTransport({
       command: process.execPath,
-      args: [fileURLToPath(new URL("dist/cli.js", root)), ...mcp.args],
+      args: [fileURLToPath(new URL("dist/cli.js", root)), mcp.args.at(-1)],
     }),
   );
   t.after(() => client.close());

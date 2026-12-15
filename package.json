@@ -16,7 +16,8 @@
     ".mcp.json",
     "SECURITY.md",
     "server.json",
-    "scripts/build-native.sh"
+    "scripts/build-native.sh",
+    "PRIVACY.md"
   ],
   "scripts": {
     "build": "tsc && chmod +x dist/cli.js",

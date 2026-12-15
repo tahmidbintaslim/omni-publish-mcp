@@ -7,5 +7,31 @@
   "license": "MIT",
   "author": {
     "name": "Omni Publish contributors"
+  },
+  "homepage": "https://github.com/tahmidbintaslim/omni-publish-mcp",
+  "repository": "https://github.com/tahmidbintaslim/omni-publish-mcp",
+  "keywords": [
+    "markdown",
+    "mdx",
+    "publishing",
+    "drafts"
+  ],
+  "interface": {
+    "displayName": "Omni Publish",
+    "shortDescription": "Prepare articles and social drafts",
+    "longDescription": "Turn local Markdown and MDX into portable drafts, prepare social copy and review canonical links. Optional macOS connections sync drafts to DEV, Hashnode or Buffer.",
+    "developerName": "Omni Publish contributors",
+    "category": "Productivity",
+    "websiteURL": "https://github.com/tahmidbintaslim/omni-publish-mcp",
+    "privacyPolicyURL": "https://github.com/tahmidbintaslim/omni-publish-mcp/blob/main/PRIVACY.md",
+    "termsOfServiceURL": "https://github.com/tahmidbintaslim/omni-publish-mcp/blob/main/LICENSE",
+    "defaultPrompt": [
+      "Export my article for Hashnode, Medium and Substack.",
+      "Write social copy for my article without saving or posting it.",
+      "Audit canonical links and Open Graph metadata for my article."
+    ],
+    "composerIcon": "./.claude-plugin/icon.png",
+    "logo": "./.claude-plugin/icon.png",
+    "brandColor": "#062126"
   }
 }

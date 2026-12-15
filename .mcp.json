@@ -1,8 +1,13 @@
 {
   "mcpServers": {
     "omni-publish": {
-      "command": "omni-publish-mcp",
-      "args": ["serve-drafts"]
+      "command": "npx",
+      "args": [
+        "-y",
+        "--ignore-scripts",
+        "@tahmidbintaslimrafi/omni-publish-mcp@0.1.0",
+        "serve-drafts"
+      ]
     }
   }
 }

@@ -1,0 +1,14 @@
+{
+  "name": "omni-publish-tools",
+  "metadata": {
+    "description": "Local publishing tools and skills for Markdown authors."
+  },
+  "owner": { "name": "Omni Publish contributors" },
+  "plugins": [
+    {
+      "name": "omni-publish",
+      "source": "./",
+      "description": "Export Markdown, prepare blog drafts and write social copy."
+    }
+  ]
+}
