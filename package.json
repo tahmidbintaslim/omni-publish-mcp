@@ -48,7 +48,7 @@
   "devDependencies": {
     "@types/node": "^22.20.8",
     "prettier": "^3.10.3",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.2"
   },
   "license": "MIT",
   "description": "Local Markdown and MDX publishing tools, private Buffer drafts and agent skills for macOS.",
