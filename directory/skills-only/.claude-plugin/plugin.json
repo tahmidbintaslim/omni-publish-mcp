@@ -1,0 +1,22 @@
+{
+  "name": "omni-publish-skills",
+  "version": "0.1.0",
+  "description": "Prepare blog drafts, write social copy and audit canonical metadata using text you supply in chat.",
+  "license": "MIT",
+  "author": {
+    "name": "Omni Publish contributors"
+  },
+  "homepage": "https://omni-publish-eight.vercel.app",
+  "repository": "https://github.com/tahmidbintaslim/omni-publish-mcp",
+  "keywords": [
+    "markdown",
+    "mdx",
+    "publishing",
+    "drafts"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://omni-publish-eight.vercel.app/skills/",
+  "supportUrl": "https://github.com/tahmidbintaslim/omni-publish-mcp/issues",
+  "privacyPolicyUrl": "https://github.com/tahmidbintaslim/omni-publish-mcp/blob/main/directory/skills-only/README.md#privacy",
+  "termsOfServiceUrl": "https://github.com/tahmidbintaslim/omni-publish-mcp/blob/main/LICENSE"
+}
