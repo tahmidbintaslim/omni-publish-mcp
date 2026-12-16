@@ -1,10 +1,34 @@
-# Omni Publish
+<h1 align="center">Omni Publish</h1>
+
+<p align="center"><strong>Turn Markdown and MDX into reviewable blog and social drafts, from Claude Code or Codex.</strong></p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/@tahmidbintaslimrafi/omni-publish-mcp"><img alt="npm version" src="https://img.shields.io/npm/v/%40tahmidbintaslimrafi%2Fomni-publish-mcp"></a>
+  <a href="https://github.com/tahmidbintaslim/omni-publish-mcp/actions/workflows/checks.yml"><img alt="Checks" src="https://github.com/tahmidbintaslim/omni-publish-mcp/actions/workflows/checks.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <img alt="Node 22.13 or newer" src="https://img.shields.io/badge/node-%E2%89%A522.13-brightgreen">
+  <img alt="macOS for provider drafts" src="https://img.shields.io/badge/provider%20drafts-macOS%2013%2B-lightgrey">
+</p>
+
+<p align="center">
+  <a href="https://omni-publish-eight.vercel.app">Live demo</a> ·
+  <a href="#try-it-without-credentials">Quickstart</a> ·
+  <a href="#install-the-plugins">Plugins</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="SECURITY.md">Security</a>
+</p>
 
 Write in MDX. Turn a Callout into readable Markdown, keep a code example intact, and update the same draft after a typo fix. Omni Publish runs on your machine as a **stdio MCP server**. The **Claude Code plugin** connects it to **three agent skills**. The Codex plugin uses the same server and skills.
 
 **Draft-only plugin · macOS Keychain · MIT · developer preview**
 
 The plugin leaves live publishing out of its tool list. Offline export needs no account. Remote drafts send content to the provider you enable. Read the [security model](SECURITY.md) before connecting an account.
+
+## How it works
+
+![What runs where: the MCP client, server, helpers and Keychain stay on your Mac; only drafts you enable go to DEV, Hashnode or Buffer](docs/architecture.svg)
+
+Editable source: [docs/architecture.excalidraw](docs/architecture.excalidraw) (open it at excalidraw.com).
 
 ## Install from npm
 
