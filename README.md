@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://omni-publish-eight.vercel.app">Live demo</a> ·
+  <a href="https://omni.tahmid.space">Live demo</a> ·
   <a href="#try-it-without-credentials">Quickstart</a> ·
   <a href="#install-the-plugins">Plugins</a> ·
   <a href="#how-it-works">How it works</a> ·
