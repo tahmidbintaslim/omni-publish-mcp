@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.svg" alt="" width="72" height="72"></p>
+
 <h1 align="center">Omni Publish</h1>
 
 <p align="center"><strong>Turn Markdown and MDX into reviewable blog and social drafts, from Claude Code or Codex.</strong></p>
@@ -15,14 +17,32 @@
   <a href="#try-it-without-credentials">Quickstart</a> ·
   <a href="#install-the-plugins">Plugins</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="SECURITY.md">Security</a>
+  <a href="SECURITY.md">Security</a> ·
+  <a href="https://tahmid.space">More by Tahmid Rafi</a>
 </p>
+
+<p align="center"><img src="docs/hero.png" alt="The omni.tahmid.space demo: an MDX article on the left, its Hashnode draft preview on the right" width="860"></p>
 
 Write in MDX. Turn a Callout into readable Markdown, keep a code example intact, and update the same draft after a typo fix. Omni Publish runs on your machine as a **stdio MCP server**. The **Claude Code plugin** connects it to **three agent skills**. The Codex plugin uses the same server and skills.
 
 **Draft-only plugin · macOS Keychain · MIT · developer preview**
 
 The plugin leaves live publishing out of its tool list. Offline export needs no account. Remote drafts send content to the provider you enable. Read the [security model](SECURITY.md) before connecting an account.
+
+## Why
+
+- Moving an article from MDX into each blog editor by hand breaks callouts, code blocks and links.
+- Omni Publish converts it once and updates the same draft when you fix a typo, instead of making a new one.
+- It is for developers who write in Markdown or MDX and use Claude Code or Codex.
+
+## Features
+
+- **Draft-only plugin**: the plugin's tool list has no live publish tool.
+- **DEV and Hashnode drafts**: create, then update the same draft on later runs.
+- **Buffer social drafts**: saved unscheduled, for you to review.
+- **Offline exports**: Markdown for Medium and Substack, no account needed.
+- **macOS Keychain**: API keys stay in Keychain and never reach the MCP server.
+- **Three agent skills**: cross-post, repurpose-social, seo-canonical-audit.
 
 ## How it works
 
@@ -255,3 +275,11 @@ On an interactive macOS desktop, run `npm run test:native` to build the helper a
 For an existing Omni Publish integration draft, set `OMNI_TEST_CANCEL=1` and run `node scripts/dev-draft-check.mjs USERNAME --existing DRAFT_ID`. This requires the dedicated integration project and its original journal. The runner checks the owner, ID and fixture before updating the test draft to revision 3 with the testing tag. It refuses public writes and new drafts in this mode. Once the target revision and tag are present, the remote run is read-only. Omit the environment variable to click Cancel manually. The test checks explicit cancellation and preview replay. It does not exercise a successful public write.
 
 DEV request tags are JSON arrays. The journal retains the original comma-separated representation. An interrupted write from a previous build may need manual reconciliation if its payload digest differs.
+
+## Roadmap
+
+Planned work and bugs live in [GitHub issues](https://github.com/tahmidbintaslim/omni-publish-mcp/issues). No dates are promised.
+
+---
+
+<sub>Built by <a href="https://tahmid.space">Tahmid Rafi</a>. Other projects: <a href="https://tapasui.tahmid.space">Tapas UI</a> · <a href="https://sorbetui.tahmid.space">Sorbet UI</a> · <a href="https://umlstudio.tahmid.space">UML Studio</a> · <a href="https://github.com/tahmidbintaslim">all repos</a></sub>
