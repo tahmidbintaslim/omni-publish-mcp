@@ -1,6 +1,6 @@
 {
   "name": "omni-publish",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local Markdown exports, cross-posting workflows and unscheduled social drafts.",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",

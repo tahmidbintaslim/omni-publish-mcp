@@ -7,12 +7,12 @@
     "url": "https://github.com/tahmidbintaslim/omni-publish-mcp",
     "source": "github"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@tahmidbintaslimrafi/omni-publish-mcp",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "transport": {
         "type": "stdio"
       },

@@ -36,7 +36,8 @@ try {
     "SECURITY.md",
     "package.json",
     "server.json",
-    ...(remote ? [] : [".claude-plugin/marketplace.json", "PRIVACY.md"]),
+    ".claude-plugin/marketplace.json",
+    "PRIVACY.md",
     "scripts/build-native.sh",
     ".mcp.json",
     ".claude-plugin/icon.png",
@@ -93,6 +94,12 @@ try {
       json("." + host + "-plugin/plugin.json").version,
       json("package.json").version,
     );
+  const icon = ".claude-plugin/icon.png";
+  const branding = json(".codex-plugin/plugin.json").interface;
+  assert.equal(branding.logo, "./" + icon);
+  assert.equal(branding.composerIcon, "./" + icon);
+  assert.equal(branding.brandColor, "#5229D3");
+  assert.deepEqual(readFileSync(join(pkg, icon)), readFileSync(icon));
   const launch = json(".mcp.json").mcpServers["omni-publish"];
   const pinned = launch.command === "npx";
   assert.deepEqual(
@@ -115,6 +122,7 @@ try {
       env: { HOME: root, OMNI_CONTENT_ROOT: root },
     }),
   );
+  assert.equal(client.getServerVersion().version, metadata.version);
   const names = (await client.listTools()).tools.map((t) => t.name).sort();
   assert.deepEqual(names, [
     "buffer_channels",
