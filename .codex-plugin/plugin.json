@@ -1,6 +1,6 @@
 {
   "name": "omni-publish",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local Markdown exports, cross-posting workflows and unscheduled social drafts.",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
@@ -32,6 +32,6 @@
     ],
     "composerIcon": "./.claude-plugin/icon.png",
     "logo": "./.claude-plugin/icon.png",
-    "brandColor": "#062126"
+    "brandColor": "#5229D3"
   }
 }

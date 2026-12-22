@@ -15,7 +15,7 @@ Use Node.js 22.13+ and a dedicated directory for articles. The default command s
   "mcpServers": {
     "omni-publish": {
       "command": "npx",
-      "args": ["-y", "@tahmidbintaslimrafi/omni-publish-mcp@0.1.0", "serve-drafts"],
+      "args": ["-y", "@tahmidbintaslimrafi/omni-publish-mcp@0.1.1", "serve-drafts"],
       "env": {
         "OMNI_CONTENT_ROOT": "/absolute/path/to/posts",
         "OMNI_EXPORT_SITE": "https://example.org/blog/"
@@ -25,7 +25,7 @@ Use Node.js 22.13+ and a dedicated directory for articles. The default command s
 }
 ```
 
-Replace the path and site. Remove `OMNI_EXPORT_SITE` to enable the draft tools after configuration. For provider setup on macOS 13+, use `npm install -g @tahmidbintaslimrafi/omni-publish-mcp@0.1.0` and substitute `omni-publish-mcp` for `node dist/cli.js` below. The plugin and three skills are included in the package folder.
+Replace the path and site. Remove `OMNI_EXPORT_SITE` to enable the draft tools after configuration. For provider setup on macOS 13+, use `npm install -g @tahmidbintaslimrafi/omni-publish-mcp@0.1.1` and substitute `omni-publish-mcp` for `node dist/cli.js` below. The plugin and three skills are included in the package folder.
 
 ## Try it without credentials
 

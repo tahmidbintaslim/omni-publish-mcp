@@ -43,7 +43,7 @@ function call(name: string, args: unknown) {
 export async function serve(draftsOnly = false) {
   if (process.env.OMNI_EXPORT_SITE !== undefined)
     config.shape.site.parse(process.env.OMNI_EXPORT_SITE);
-  const server = new McpServer({ name: "omni-publish", version: "0.1.0" });
+  const server = new McpServer({ name: "omni-publish", version: "0.1.1" });
   for (const name of Object.keys(inputs) as (keyof typeof inputs)[]) {
     if (process.env.OMNI_EXPORT_SITE !== undefined && name !== "export_drafts")
       continue;

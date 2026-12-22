@@ -4,9 +4,9 @@
   "description": "Prepare blog drafts, write social copy and audit canonical metadata using text you supply in chat.",
   "license": "MIT",
   "author": {
-    "name": "Omni Publish contributors"
+    "name": "Tahmid Bin Taslim Rafi"
   },
-  "homepage": "https://omni-publish-eight.vercel.app",
+  "homepage": "https://github.com/tahmidbintaslim/omni-publish-mcp",
   "repository": "https://github.com/tahmidbintaslim/omni-publish-mcp",
   "keywords": [
     "markdown",
@@ -15,7 +15,7 @@
     "drafts"
   ],
   "icon": "./.claude-plugin/icon.png",
-  "documentationUrl": "https://omni-publish-eight.vercel.app/skills/",
+  "documentationUrl": "https://github.com/tahmidbintaslim/omni-publish-mcp/tree/main/directory/skills-only#readme",
   "supportUrl": "https://github.com/tahmidbintaslim/omni-publish-mcp/issues",
   "privacyPolicyUrl": "https://github.com/tahmidbintaslim/omni-publish-mcp/blob/main/directory/skills-only/README.md#privacy",
   "termsOfServiceUrl": "https://github.com/tahmidbintaslim/omni-publish-mcp/blob/main/LICENSE"
