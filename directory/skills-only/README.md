@@ -8,4 +8,4 @@ Try asking “Prepare this MDX for Hashnode and flag missing images” followed 
 
 The skills have no network configuration, telemetry or external storage. The host assistant processes your messages under its own privacy policy. Avoid private content and secrets.
 
-[Documentation](https://omni-publish-eight.vercel.app/skills/) · [Support](https://github.com/tahmidbintaslim/omni-publish-mcp/issues)
+[Documentation](https://github.com/tahmidbintaslim/omni-publish-mcp/tree/main/directory/skills-only#readme) · [Support](https://github.com/tahmidbintaslim/omni-publish-mcp/issues)
