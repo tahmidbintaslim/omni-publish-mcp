@@ -63,7 +63,8 @@ function fixture(t) {
         assert.equal(opts.redirect, "error");
         assert.equal(opts.headers["api-key"], key);
         assert.ok(url.startsWith("https://dev.to/api/"));
-        if (f.fail) return f.fail();
+        const failed = f.fail?.(url, opts);
+        if (failed) return failed;
         const user = { username: f.account, id: 17 };
         if (url.endsWith("users/me"))
           return Response.json(user, {
@@ -243,6 +244,18 @@ test("expired approval and model-supplied confirmation are rejected", async (t) 
   writeFileSync(file, JSON.stringify(state));
   await assert.rejects(f.publish(p), /expired/);
   assert.equal(f.reviews.length, 0);
+  assert.equal(f.writes.length, 1);
+});
+test("a write the provider refuses does not block the source", async (t) => {
+  const f = fixture(t);
+  await f.prepare();
+  const refuse = (url, opts) =>
+    opts.method === "POST" &&
+    Response.json({ error: "invalid" }, { status: 422 });
+  f.fail = refuse;
+  await assert.rejects(f.sync(), /DEV rejected the request \(422\)/);
+  f.fail = undefined;
+  assert.equal((await f.sync()).status, "draft");
   assert.equal(f.writes.length, 1);
 });
 test("publish timeout reconciles without a second public write", async (t) => {

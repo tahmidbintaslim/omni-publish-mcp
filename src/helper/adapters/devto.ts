@@ -1,6 +1,7 @@
 import {
   check,
   Fault,
+  Rejected,
   type BlogAdapter,
   type Article,
   type Remote,
@@ -49,12 +50,12 @@ export class DevTo implements BlogAdapter {
         },
         body: body ? JSON.stringify(body) : undefined,
       });
-      check(
-        res.ok,
-        res.status === 401 || res.status === 403
-          ? "DEV credentials rejected"
-          : "DEV request failed",
-      );
+      if (res.status === 401 || res.status === 403)
+        throw new Rejected("DEV credentials rejected");
+      // 408 can arrive after the server began the write.
+      if (res.status >= 400 && res.status < 500 && res.status !== 408)
+        throw new Rejected("DEV rejected the request (" + res.status + ")");
+      check(res.ok, "DEV request failed");
       const remaining =
         res.headers.get("x-ratelimit-remaining") ??
         res.headers.get("ratelimit-remaining");

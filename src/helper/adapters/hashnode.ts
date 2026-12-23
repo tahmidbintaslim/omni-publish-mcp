@@ -1,6 +1,7 @@
 import {
   check,
   Fault,
+  Rejected,
   type Article,
   type BlogAdapter,
   type Remote,
@@ -83,18 +84,14 @@ export class Hashnode implements BlogAdapter {
       });
       const json = await res.json().catch(() => null);
       const code = json?.errors?.[0]?.extensions?.code;
-      check(
-        res.status !== 401 && code !== "UNAUTHENTICATED",
-        "Hashnode token rejected",
-      );
-      check(
-        res.status !== 403 && code !== "FORBIDDEN",
-        "Hashnode denied access. Check publication Pro plan and permissions.",
-      );
-      check(
-        res.status !== 429 && code !== "RATE_LIMITED",
-        "Hashnode rate limit reached",
-      );
+      if (!(res.status !== 401 && code !== "UNAUTHENTICATED"))
+        throw new Rejected("Hashnode token rejected");
+      if (!(res.status !== 403 && code !== "FORBIDDEN"))
+        throw new Rejected(
+          "Hashnode denied access. Check publication Pro plan and permissions.",
+        );
+      if (!(res.status !== 429 && code !== "RATE_LIMITED"))
+        throw new Rejected("Hashnode rate limit reached");
       check(
         res.ok &&
           json?.data &&

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   check,
   Fault,
+  Rejected,
   inputs,
   type Config,
   type BlogAdapter,
@@ -153,8 +154,21 @@ export async function execute(
         live,
       };
       save();
+      let id: string;
       try {
-        const id = await dev.write(e.remote, e.snapshot.article, live);
+        id = await dev.write(e.remote, e.snapshot.article, live);
+      } catch (error) {
+        if (!(error instanceof Rejected)) throw new Fault(reconcile);
+        // Nothing was written, so the source must not stay blocked on reconciliation.
+        delete e.pending;
+        // A draft that was never created has no remote to compare on the next sync.
+        if (!e.remote)
+          for (const [k, v] of Object.entries(state.entries))
+            if (v === e) delete state.entries[k];
+        save();
+        throw error;
+      }
+      try {
         e.remote = id;
         save();
         const r = (await dev.owned()).find((r) => r.id === id);
