@@ -92,6 +92,13 @@ export class Hashnode implements BlogAdapter {
         );
       if (!(res.status !== 429 && code !== "RATE_LIMITED"))
         throw new Rejected("Hashnode rate limit reached");
+      // Stated outright and nothing came back, so the write did not happen.
+      if (
+        res.status === 400 ||
+        (!json?.data &&
+          ["BAD_USER_INPUT", "GRAPHQL_VALIDATION_FAILED"].includes(code))
+      )
+        throw new Rejected("Hashnode rejected the request");
       check(
         res.ok &&
           json?.data &&

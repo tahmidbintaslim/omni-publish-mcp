@@ -188,3 +188,55 @@ test("Hashnode lost response cannot trigger another create", async (t) => {
   assert.deepEqual(f.reviews, ["adopt"]);
   assert.equal(f.writes.length, 1);
 });
+
+// A refusal Hashnode states outright must clear the pending write; an outage must not.
+const answer = (status, body) => async () =>
+  new Response(JSON.stringify(body), { status });
+const refusal = (status, body) =>
+  new Hashnode(account, key, pub, answer(status, body)).verify().then(
+    () => null,
+    (e) => e,
+  );
+test("Hashnode HTTP 400 is a definite refusal", async () => {
+  const { Rejected } = await import("../dist/contracts.js");
+  assert.ok(
+    (await refusal(400, { errors: [{ message: "bad" }] })) instanceof Rejected,
+  );
+});
+test("Hashnode input validation error with no data is a definite refusal", async () => {
+  const { Rejected } = await import("../dist/contracts.js");
+  for (const code of ["BAD_USER_INPUT", "GRAPHQL_VALIDATION_FAILED"])
+    assert.ok(
+      (await refusal(200, {
+        data: null,
+        errors: [{ extensions: { code } }],
+      })) instanceof Rejected,
+      code,
+    );
+});
+test("Hashnode outage or partial data is not a refusal", async () => {
+  const { Rejected, Fault } = await import("../dist/contracts.js");
+  for (const [status, body] of [
+    [500, {}],
+    [
+      200,
+      {
+        data: { me: { id: owner } },
+        errors: [{ extensions: { code: "BAD_USER_INPUT" } }],
+      },
+    ],
+    [
+      200,
+      {
+        data: null,
+        errors: [{ extensions: { code: "INTERNAL_SERVER_ERROR" } }],
+      },
+    ],
+  ]) {
+    const e = await refusal(status, body);
+    assert.ok(
+      e instanceof Fault && !(e instanceof Rejected),
+      status + JSON.stringify(body),
+    );
+  }
+});
