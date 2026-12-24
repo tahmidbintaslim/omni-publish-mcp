@@ -78,6 +78,8 @@ export interface BlogAdapter {
   write(id: string | null, article: Article, live: boolean): Promise<string>;
 }
 export class Fault extends Error {}
+// The provider answered and refused: nothing was written, so a retry is safe.
+export class Rejected extends Fault {}
 export function check(ok: unknown, message: string): asserts ok {
   if (!ok) throw new Fault(message);
 }
