@@ -1,0 +1,20 @@
+name: Bug report
+description: Something broke while making or updating a draft
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened
+      description: Steps, the tool you called and what you expected. Never paste API keys or private drafts.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Versions
+      description: omni-publish-mcp version, Node.js version, macOS version, MCP client (Claude Code or Codex)
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Minimal Markdown example
+      description: A short synthetic article that shows the problem, if it is a conversion bug.
