@@ -6,7 +6,8 @@
     "outDir": "dist",
     "rootDir": "src",
     "skipLibCheck": true,
-    "declaration": true
+    "declaration": true,
+    "types": ["node"]
   },
   "include": ["src/**/*.ts"]
 }
