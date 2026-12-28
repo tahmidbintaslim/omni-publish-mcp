@@ -1,0 +1,12 @@
+name: Feature request
+description: A destination, skill or option you need
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What you are trying to do
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What you do today instead
