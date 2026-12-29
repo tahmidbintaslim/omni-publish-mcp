@@ -1,4 +1,14 @@
 import { z } from "zod";
+const site = z.string().refine((s) => {
+  const u = URL.parse(s);
+  return (
+    u?.protocol === "https:" &&
+    !u.username &&
+    !u.password &&
+    !u.search &&
+    !u.hash
+  );
+}, "Use the HTTPS address your articles live under, such as https://example.org/blog/");
 const id = z.string().uuid();
 const targets = z.tuple([z.enum(["devto", "hashnode"])]);
 const ids = z.tuple([id]);
@@ -12,10 +22,15 @@ export const inputs = {
   export_drafts: z.strictObject({
     file_path: z.string().min(1).max(1024),
     platforms: z
-      .array(z.enum(["hashnode", "medium", "substack"]))
+      .array(z.enum(["devto", "hashnode", "medium", "substack"]))
       .min(1)
-      .max(3)
+      .max(4)
       .refine((list) => new Set(list).size === list.length),
+    site: site
+      .optional()
+      .describe(
+        "HTTPS address the original articles live under, such as https://example.org/blog/. Needed only when this folder has no saved site. Ask the author, never guess.",
+      ),
   }),
   validate_and_prepare: z.strictObject({
     file_path: z.string().min(1).max(1024),
@@ -27,19 +42,7 @@ export const inputs = {
   publish_and_syndicate: z.strictObject({ draft_ids: ids, preview_id: id }),
 };
 export const config = z.strictObject({
-  site: z
-    .string()
-    .url()
-    .refine((s) => {
-      const u = new URL(s);
-      return (
-        u.protocol === "https:" &&
-        !u.username &&
-        !u.password &&
-        !u.search &&
-        !u.hash
-      );
-    }),
+  site,
   account: z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/),
   allowDrafts: z.boolean(),
   hashnodePublicationId: z
@@ -80,6 +83,14 @@ export interface BlogAdapter {
 export class Fault extends Error {}
 // The provider answered and refused: nothing was written, so a retry is safe.
 export class Rejected extends Fault {}
+export function explain(e: unknown, fallback: string) {
+  if (e instanceof Fault) return e.message;
+  if (e instanceof z.ZodError)
+    return e.issues
+      .map((i) => (i.path.length ? i.path.join(".") + ": " : "") + i.message)
+      .join("\n");
+  return fallback;
+}
 export function check(ok: unknown, message: string): asserts ok {
   if (!ok) throw new Fault(message);
 }

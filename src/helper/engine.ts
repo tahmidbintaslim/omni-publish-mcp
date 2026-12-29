@@ -10,7 +10,7 @@ import {
   type Remote,
 } from "../contracts.js";
 import { draftInput } from "./adapters/hashnode.js";
-import { prepare } from "../source/markdown.js";
+import { convert, prepare } from "../source/markdown.js";
 import { digest, payload } from "./adapters/devto.js";
 import { locked, type Entry } from "./journal.js";
 
@@ -47,7 +47,7 @@ export async function execute(
     check(a.platforms[0] === platform, "Target does not match project");
   return locked(dir, async (state, save) => {
     if ("file_path" in a) {
-      const s = prepare(root, a.file_path, config.site);
+      const { snapshot: s, warnings } = convert(root, a.file_path, config.site);
       const snapshot_id = randomUUID();
       state.snapshots[snapshot_id] = s;
       const oldest = Object.keys(state.snapshots);
@@ -58,6 +58,7 @@ export async function execute(
         canonical_url: s.article.canonical_url,
         external_links: "unchecked",
         assets: "no local media",
+        warnings,
       };
     }
     if (name !== "verify_connections")

@@ -40,7 +40,8 @@ The plugin leaves live publishing out of its tool list. Offline export needs no 
 - **Draft-only plugin**: the plugin's tool list has no live publish tool.
 - **DEV and Hashnode drafts**: create, then update the same draft on later runs.
 - **Buffer social drafts**: saved unscheduled, for you to review.
-- **Offline exports**: Markdown for Medium and Substack, no account needed.
+- **Offline exports**: ready-to-paste files for DEV, Hashnode, Medium and Substack, no account needed.
+- **Takes the articles you already have**: no required settings, common MDX and HTML are converted, and every problem is listed with its line number.
 - **macOS Keychain**: API keys stay in Keychain and never reach the MCP server.
 - **Three agent skills**: cross-post, repurpose-social, seo-canonical-audit.
 
@@ -98,7 +99,7 @@ To keep the files, run `node dist/cli.js export examples/retries.mdx --site http
 | Destination | What the connector does |
 | --- | --- |
 | Buffer | Saves short text drafts to enabled X, Bluesky and LinkedIn profiles. Edits reuse the same Buffer ID. No scheduling, queue management or sending tools. |
-| DEV | Creates and edits drafts. The standalone full server also supports locally confirmed publication. |
+| DEV | Exports a paste-ready draft on any computer. On macOS it can also create and edit drafts in your account. The standalone full server also supports locally confirmed publication. |
 | Hashnode | Exports Markdown for free. Optional GraphQL draft sync requires Pro. |
 | Medium and Substack | Writes Markdown and sanitized HTML for manual editor handoff. |
 
@@ -151,23 +152,39 @@ npm run build
 node dist/cli.js export examples/retries.mdx --site https://example.org/blog/
 ```
 
-No init, Keychain login, API token or paid plan is required. The sample uses a placeholder site. For your own article, set `OMNI_CONTENT_ROOT` to the absolute content directory, use a relative file path and supply your actual HTTPS site prefix. If the project already has a site configured you can omit `--site`. Select destinations with `--platforms hashnode` or `--platforms medium,substack`. The default selects all three.
+No init, Keychain login, API token or paid plan is required. The sample uses a placeholder site. For your own article, set `OMNI_CONTENT_ROOT` to the absolute content directory, use a relative file path and supply your actual HTTPS site prefix. If the project already has a site configured you can omit `--site`. Select destinations with `--platforms devto` or `--platforms medium,substack`. The default selects all four. Add `--json` for machine-readable output; piped output is always JSON.
 
 The CLI prints one private directory per destination under `~/.omni-publish/<project>/exports/`. Each contains the converted body in `article.md`, a sanitized `article.html` and a `metadata.json` with the title, tags, canonical URL and editor instructions. External images stay in the files. The local HTML preview blocks network resources, so check images and code formatting in the destination editor.
 
 | Destination | Draft workflow |
 | --- | --- |
+| DEV | Paste the whole `article.md` into the basic Markdown editor at dev.to/new. The title, tags, original URL and `published: false` are already at the top. |
 | Hashnode | Paste the Markdown body into a draft. Enter the title, tags and original URL separately. No GraphQL request is made. |
 | Medium | Copy the rendered HTML body into a new story. Add the title and set the canonical link separately. [Medium has closed new API integrations](https://help.medium.com/hc/en-us/articles/213480228-API-Importing). |
 | Substack | Copy the rendered HTML body into a new post. A source link is appended. It does not configure a canonical tag on Substack. Leave delivery controls untouched. [Substack's developer terms](https://substack.com/api-tos) describe public data access. |
 
-To run MCP with only local export available, set `OMNI_EXPORT_SITE` to your HTTPS prefix in the server environment and start `node dist/cli.js serve`. This exposes only `export_drafts`. In a configured project the same tool is also available alongside the authenticated workflows. Use this input for the example.
+To run MCP with only local export available, set `OMNI_EXPORT_SITE` to your HTTPS prefix in the server environment and start `node dist/cli.js serve`. This exposes only `export_drafts`. Without this variable, `export_drafts` uses the saved site or takes a `site` input from the client. Use this input for the example.
 
 ```json
-{"file_path":"examples/retries.mdx","platforms":["hashnode","medium","substack"]}
+{"file_path":"examples/retries.mdx","platforms":["devto","hashnode","medium","substack"]}
 ```
 
-An export never calls a publishing API or obtains a publishable draft handle. The output stays in plaintext on your Mac. Keep the frontmatter ID stable and unique across articles. Repeating an export reuses the same folder even after a slug change. Unchanged files are skipped. Edit your source and regenerate, or copy the bundle elsewhere before editing a generated file. On interruption, retry the same command. A local journal allows only known file versions during recovery and stops on unexpected changes.
+An export never calls a publishing API or obtains a publishable draft handle. The output stays in plaintext on your Mac. Keep the frontmatter ID stable and unique across articles. Without one, drafts follow the file path. Repeating an export reuses the same folder even after a slug change. Unchanged files are skipped. Edit your source and regenerate, or copy the bundle elsewhere before editing a generated file. On interruption, retry the same command. A local journal allows only known file versions during recovery and stops on unexpected changes.
+
+### What gets converted
+
+Only a title is required, from `title:` or a first `# heading`. The file name fills in a missing `id` and `slug`, tags become lowercase words and the first four are kept. A `canonical_url` on your own site is used as the original address.
+
+| In the article | In the draft |
+| --- | --- |
+| Links to other articles, `/root` links | The full address on your site |
+| `import`, `export`, comments | Removed |
+| Components with text inside, such as `<Tabs>` | The text, without the component |
+| `<Sandpack code="..." />` | A code block |
+| `<br>`, `<img>`, and styling tags such as `<kbd>` | Markdown |
+| `{expressions}`, components with no text, other HTML, images on your computer | Stops, and lists each one with its line number |
+
+Each change that needs your eye comes back as a warning. Article code is never run and your source file is never edited.
 
 ## Trust boundary
 
@@ -225,7 +242,7 @@ Configure your stdio client with absolute paths. Use the same content root as se
 
 ### A first article
 
-Save as `retries.mdx` in the content directory. Keep the ID stable across renames. Use a unique slug and up to four lowercase alphanumeric tags.
+Save as `retries.mdx` in the content directory. Keep the ID stable across renames and the slug unique. All four settings are optional.
 
 ```mdx
 ---
@@ -244,7 +261,7 @@ A timeout can follow a successful write.
 <Sandpack code="const attempts = 1" />
 ```
 
-1. Call `validate_and_prepare` with `{"file_path":"retries.mdx","target_platforms":["devto"]}`. The canonical URL uses the site prefix plus slug. Inspect the local source. HTTPS links are not fetched. The parser checks local files and simple heading fragments, strips frontmatter, unwraps block Callouts and fences literal Sandpack code. It rejects dynamic MDX, raw HTML, unknown components, nested YAML and local images. Use absolute HTTPS asset URLs. Maximum source size is 512,000 bytes.
+1. Call `validate_and_prepare` with `{"file_path":"retries.mdx","target_platforms":["devto"]}`. The canonical URL uses the site prefix plus slug. Inspect the local source. HTTPS links are not fetched. The parser checks local files and simple heading fragments, strips frontmatter, unwraps block Callouts and fences literal Sandpack code. See [What gets converted](#what-gets-converted). Maximum source size is 512,000 bytes.
 2. Call `verify_connections` with `{}`. It checks identity, reporting unknown scopes or quota as null. It makes no test writes.
 3. Call `create_drafts` with `{"snapshot_id":"<snapshot UUID>","platforms":["devto"]}`. This sends an unpublished draft to DEV. Repeat preparation and sync after an edit. Live edits stay local.
 

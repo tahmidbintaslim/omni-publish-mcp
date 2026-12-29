@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env -S node --disable-warning=ExperimentalWarning
 import {
   enableBuffer,
   bufferCall,
@@ -6,11 +6,27 @@ import {
 } from "./helper/adapters/buffer.js";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { config, check, Fault } from "./contracts.js";
-import { exportDrafts } from "./source/export.js";
-import { dir, root, settings, native } from "./helper/runtime.js";
+import { config, check, explain } from "./contracts.js";
+import { describeExport, exportDrafts } from "./source/export.js";
+import { dir, root, settings, native, exportSite } from "./helper/runtime.js";
 import { initialize } from "./helper/journal.js";
-import { serve } from "./server.js";
+import { serve, version } from "./server.js";
+const help = `Omni Publish ${version}: turn one Markdown or MDX article into drafts.
+
+Without an account (any computer):
+  export FILE --site https://example.org/blog/ [--platforms devto,hashnode,medium,substack] [--json]
+
+Connect an account (macOS):
+  init --site https://example.org/blog/ --account DEV_USERNAME [--hashnode-publication ID] [--allow-drafts]
+  login
+  buffer-login
+  buffer-enable ACCOUNT ORG CHANNEL...
+
+For Claude, Codex and other MCP clients:
+  serve-drafts   drafts only (default)
+  serve          also DEV publishing, after a review on this Mac
+
+Guide: https://github.com/tahmidbintaslim/omni-publish-mcp#readme`;
 try {
   const [cmd, ...args] = process.argv.slice(2);
   if (cmd === "buffer-login") {
@@ -30,24 +46,30 @@ try {
     const { positionals, values } = parseArgs({
       args,
       allowPositionals: true,
-      options: { site: { type: "string" }, platforms: { type: "string" } },
+      options: {
+        site: { type: "string" },
+        platforms: { type: "string" },
+        json: { type: "boolean" },
+      },
     });
     check(
       positionals.length === 1,
-      "Use export path/to/article.mdx --site https://example.org/blog/",
+      "Name one article: export path/to/article.md --site https://example.org/blog/",
     );
-    const prefix = values.site ?? process.env.OMNI_EXPORT_SITE;
-    const site =
-      prefix === undefined ? settings().site : config.shape.site.parse(prefix);
-    const platforms = (values.platforms ?? "hashnode,medium,substack").split(
-      ",",
-    );
+    const site = values.site
+      ? config.shape.site.parse(values.site)
+      : exportSite();
+    const platforms = (
+      values.platforms ?? "devto,hashnode,medium,substack"
+    ).split(",");
+    const result = exportDrafts(root, dir, site, {
+      file_path: positionals[0],
+      platforms,
+    });
     console.log(
-      JSON.stringify(
-        exportDrafts(root, dir, site, { file_path: positionals[0], platforms }),
-        null,
-        2,
-      ),
+      values.json || !process.stdout.isTTY
+        ? JSON.stringify(result, null, 2)
+        : describeExport(result),
     );
   } else if (cmd === "init") {
     const { values } = parseArgs({
@@ -84,15 +106,17 @@ try {
     console.log("Saved publishing key in Keychain.");
   } else if (!cmd || cmd === "serve-drafts") await serve(true);
   else if (cmd === "serve") await serve();
-  else
-    console.log(
-      "omni-publish-mcp init --site https://example.org/blog/ --account username [--hashnode-publication ID] [--allow-drafts] | login | buffer-login | buffer-enable ACCOUNT ORG CHANNEL... | serve | serve-drafts | export FILE --site URL [--platforms hashnode,medium,substack]",
-    );
+  else if (["help", "--help", "-h"].includes(cmd)) console.log(help);
+  else if (["--version", "-v"].includes(cmd)) console.log(version);
+  else check(false, 'Unknown command "' + cmd + '".\n\n' + help);
 } catch (e) {
+  const { code, message } = e as NodeJS.ErrnoException;
   console.error(
-    e instanceof Fault
-      ? e.message
-      : "Check arguments and project setup. Init requires a new project, HTTPS site and DEV username.",
+    code?.startsWith("ERR_PARSE_ARGS")
+      ? message
+      : code === "EEXIST"
+        ? "This folder is already set up. Its settings are in " + dir
+        : explain(e, "Something went wrong reading this folder's saved state."),
   );
   process.exitCode = 1;
 }
