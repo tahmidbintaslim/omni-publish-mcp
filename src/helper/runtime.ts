@@ -6,9 +6,9 @@ import {
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { homedir } from "node:os";
-import { realpathSync, readFileSync } from "node:fs";
+import { existsSync, realpathSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { config, check, Fault, type inputs } from "../contracts.js";
+import { config, check, Fault, inputs } from "../contracts.js";
 import { exportDrafts } from "../source/export.js";
 import { execute } from "./engine.js";
 import { Hashnode } from "./adapters/hashnode.js";
@@ -18,10 +18,42 @@ export const root = realpathSync(
   process.env.OMNI_CONTENT_ROOT ?? process.cwd(),
 );
 export const dir = homedir() + "/.omni-publish/" + digest(root);
+function needsMac() {
+  check(
+    process.platform === "darwin",
+    "Connecting DEV, Hashnode or Buffer needs macOS, because keys are kept in Keychain. On this computer, use export.",
+  );
+}
 export function settings() {
-  return config.parse(JSON.parse(readFileSync(dir + "/config.json", "utf8")));
+  let saved: string;
+  try {
+    saved = readFileSync(dir + "/config.json", "utf8");
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+    needsMac();
+    throw new Fault(
+      "This folder has no saved account. In a terminal here, run: npx @tahmidbintaslimrafi/omni-publish-mcp init --site https://example.org/blog/ --account YOUR_DEV_USERNAME --allow-drafts. To save files without an account, use the export instead.",
+    );
+  }
+  return config.parse(JSON.parse(saved));
+}
+// A saved site is fixed, so an assistant cannot redirect canonical links.
+export function exportSite(given?: string) {
+  const saved =
+    process.env.OMNI_EXPORT_SITE ??
+    (existsSync(dir + "/config.json") ? settings().site : undefined);
+  check(
+    saved ?? given,
+    "Which site is the original article on? Pass site, such as https://example.org/blog/ (in the terminal: --site https://example.org/blog/).",
+  );
+  check(
+    !saved || !given || saved === given,
+    "This folder is set up for " + saved + ". Leave site out.",
+  );
+  return config.shape.site.parse(saved ?? given);
 }
 export function native(mode: string, account: string, input = "") {
+  needsMac();
   const result = spawnSync(
     fileURLToPath(new URL("../keychain", import.meta.url)),
     [mode, account],
@@ -32,7 +64,10 @@ export function native(mode: string, account: string, input = "") {
       stdio: ["pipe", "pipe", "ignore"],
     },
   );
-  check(!result.error, "Build the macOS helper with npm run native");
+  check(
+    !result.error,
+    "The macOS Keychain helper did not start. If you built from source, run npm run native.",
+  );
   return result.status === 0 ? result.stdout : null;
 }
 // A successful process exit alone is never an approval.
@@ -60,18 +95,15 @@ export function reviewNative(
 export async function run(name: keyof typeof inputs, args: unknown) {
   if (process.env.OMNI_EXPORT_SITE !== undefined) {
     check(name === "export_drafts", "Only local export is enabled");
-    return exportDrafts(
-      root,
-      dir,
-      config.shape.site.parse(process.env.OMNI_EXPORT_SITE),
-      args,
-    );
+  }
+  if (name === "export_drafts") {
+    const { site, ...rest } = inputs.export_drafts.parse(args);
+    return exportDrafts(root, dir, exportSite(site), rest);
   }
   if (name === "buffer_channels") return bufferChannels(dir);
   if (name === "buffer_save_draft")
     return bufferDraft(dir, bufferProject(dir), args);
   const cfg = settings();
-  if (name === "export_drafts") return exportDrafts(root, dir, cfg.site, args);
   return execute(
     {
       root,

@@ -19,7 +19,7 @@ import { exportDrafts } from "../dist/source/export.js";
 import { inputs } from "../dist/contracts.js";
 const cli = fileURLToPath(new URL("../dist/cli.js", import.meta.url));
 const site = "https://example.org/blog/";
-const platforms = ["hashnode", "medium", "substack"];
+const platforms = ["devto", "hashnode", "medium", "substack"];
 const args = { file_path: "test.mdx", platforms };
 function fixture(t) {
   const root = realpathSync(mkdtempSync(tmpdir() + "/omni-export-"));
@@ -79,7 +79,8 @@ for (const platform of platforms)
         meta = JSON.parse(read("metadata.json"));
       assert.match(md, /Revision 2/);
       assert.match(md, /const x = 5/);
-      assert.doesNotMatch(md, /Callout|Sandpack|^---/);
+      assert.doesNotMatch(md, /Callout|Sandpack/);
+      assert.equal(md.startsWith("---"), platform === "devto");
       assert.doesNotMatch(html, /<script|<form|<iframe/i);
       assert.match(html, /<strong>bold text<\/strong>/);
       assert.match(html, /default-src 'none'/);
@@ -128,7 +129,7 @@ test("manual edits prevent overwrite across the batch and symlinks fail closed",
 test("invalid platforms, duplicate targets, extra fields, local path escapes and active MDX fail before export", (t) => {
   const f = fixture(t);
   for (const x of [
-    { platforms: ["devto"] },
+    { platforms: ["tumblr"] },
     { platforms: ["medium", "medium"] },
     { token: "unsafe" },
     { file_path: "../escape.mdx" },
@@ -152,7 +153,7 @@ test("standalone CLI and isolated stdio MCP use identical offline bundles withou
       { cwd: f.root, env },
     ),
   );
-  assert.equal(run.exports.length, 3);
+  assert.equal(run.exports.length, 4);
   const client = new Client({ name: "offline-integration", version: "1" });
   await client.connect(
     new StdioClientTransport({

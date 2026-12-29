@@ -1,14 +1,14 @@
 import { run } from "./runtime.js";
-import { Fault } from "../contracts.js";
+import { explain } from "../contracts.js";
 process.once("message", async ({ name, args }) => {
   try {
     process.send!({ result: await run(name, args) });
   } catch (e) {
     process.send!({
-      error:
-        e instanceof Fault
-          ? e.message
-          : "Check project setup, journal and article syntax.",
+      error: explain(
+        e,
+        "Something went wrong reading this folder's saved state. Nothing was sent.",
+      ),
     });
   } finally {
     process.disconnect();
