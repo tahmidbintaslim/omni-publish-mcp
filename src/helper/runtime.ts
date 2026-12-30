@@ -6,7 +6,7 @@ import {
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { homedir } from "node:os";
-import { existsSync, realpathSync, readFileSync } from "node:fs";
+import { existsSync, realpathSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { config, check, Fault, inputs } from "../contracts.js";
 import { exportDrafts } from "../source/export.js";
@@ -14,9 +14,15 @@ import { execute } from "./engine.js";
 import { Hashnode } from "./adapters/hashnode.js";
 import { digest, DevTo } from "./adapters/devto.js";
 
-export const root = realpathSync(
-  process.env.OMNI_CONTENT_ROOT ?? process.cwd(),
-);
+const folder = process.env.OMNI_CONTENT_ROOT ?? process.cwd();
+if (!statSync(folder, { throwIfNoEntry: false })?.isDirectory()) {
+  // Runs while the modules load, before any caller could catch an error.
+  console.error(
+    `OMNI_CONTENT_ROOT is not a folder on this computer: ${folder}\nSet it to the full path of the folder that holds your posts.`,
+  );
+  process.exit(1);
+}
+export const root = realpathSync(folder);
 export const dir = homedir() + "/.omni-publish/" + digest(root);
 function needsMac() {
   check(

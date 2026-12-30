@@ -118,3 +118,20 @@ test("a fresh MCP install exports with the site given in the call", async (t) =>
     process.platform === "darwin" ? /init/ : /macOS/,
   );
 });
+test("a wrong posts folder is named in one plain message", (t) => {
+  const { root, env } = setup(t);
+  for (const folder of [root + "/missing", root + "/post.md"]) {
+    const { status, stderr, stdout } = spawnSync(cli, ["serve-drafts"], {
+      cwd: root,
+      env: { ...env, OMNI_CONTENT_ROOT: folder },
+      encoding: "utf8",
+      input: "",
+    });
+    assert.equal(status, 1);
+    assert.equal(stdout, "");
+    assert.equal(
+      stderr,
+      `OMNI_CONTENT_ROOT is not a folder on this computer: ${folder}\nSet it to the full path of the folder that holds your posts.\n`,
+    );
+  }
+});
